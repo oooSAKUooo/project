@@ -32,14 +32,22 @@ def main():
     server = FTPServer(address, handler)
 
     # Set a limit for connections
-    server.max_cons = 256
-    server.max_cons_per_ip = 5
+    server.max_cons = 1000
+    server.max_cons_per_ip = 500
 
-    # Start FTP server
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        print("\nStopping Mock FTP Server.")
+    # Start FTP server with auto-restart loop (Robust Server Pattern)
+    while True:
+        try:
+            print(">>> Starting/Restarting FTP listener...")
+            server.serve_forever()
+        except KeyboardInterrupt:
+            print("\nStopping Mock FTP Server gracefully by user (Ctrl+C).")
+            break
+        except Exception as e:
+            print(f"\n[Error] FTP Server crashed: {e}")
+            print("Restarting server in 2 seconds to keep connections alive...")
+            import time
+            time.sleep(2)
 
 if __name__ == '__main__':
     main()
